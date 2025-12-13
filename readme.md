@@ -34,6 +34,10 @@ python3 -m venv venv
 source ./venv/bin/activate
 ```
 
+## Downloading the Script
+
+The easiest way to download Podloader is to download the latest version, 1.0 Beta 1, from [here](https://github.com/lawrenceper/Podloader/releases/download/1.0Beta1/podloader.py). Go to Github releases to find earlier versions.
+
 ## Usage
 
 Open podloader.py in your favorite text editor and add your feets to the list.
@@ -64,3 +68,5 @@ These are a list of things that I plan to work on in the coming months.
 ## Contributing
 
 Anyone is welcome to contribute. Please follow Github's contributing guidelines.
+
+Currently, this program is in beta. Beta testing on various operating systems and with various podcast feeds and scenarios is greatly appreciated. If you find a bug, please open an issue on GitHub.
