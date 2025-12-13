@@ -79,9 +79,34 @@ class Podcast():
             except requests.exceptions.RequestException as e:
                 log.write(f"Error downloading {audio_title}: {e}\n")
 
-def get_urls_from_file():
-    """Gets the URLs from the file ffeeds.txt. If there is no feeds.txt, then create a blank one."""
-    pass
+
+
+def get_urls_from_file(feeds_filename = "feeds.txt"):
+    """Gets the URLs from the file ffeeds.txt by default, otherwise uses the file name provided by the optional arguement feeds_filename. If there is no feeds.txt, then create a blank one."""
+    # Reads the files from feeds_filename
+    try:
+        with open(feeds_filename, "r") as file:
+            feeds_string = file.read()
+        # Removes \r from the copied feeds.txt
+        feeds_string = feeds_string.replace("\r", "")
+        # Splits the RSS feeds by new lines
+        feeds_list = feeds_string.split("\n")
+        # Removes blank lines and lines that start with a # sign, and keeps the rest, removing whitespace
+        feeds_index = 0
+        while feeds_index < len(feeds_list):
+            if feeds_list[feeds_index] == "" or feeds_list[feeds_index].startswith("#"):
+                del feeds_list[feeds_index]
+            else:
+                feeds_list[feeds_index] = feeds_list[feeds_index].strip()
+                feeds_index += 1
+    # if the feeds file is not found, make a blank feeds file and return an empty list.
+    except:
+        print("You don't yet have a feeds file, so I manually created one. Please add the RSS feed URLs of the podcasts you wish to bulk download, and rerun the program.")
+        with open(feeds_filename, "w") as file:
+            file.write("# Feeds file\n# Paste the RSS feeds of your favorite podcasts you wish to bulk download, and then rerun python3 podloader.py.\n\n\n")
+        return []
+
+
 def main(urls):
     try:
         for url in urls:
