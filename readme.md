@@ -36,7 +36,7 @@ source ./venv/bin/activate
 
 ## Downloading the Script
 
-The easiest way to download Podloader is to download the latest version, 1.0 Beta 1, from [here](https://github.com/lawrenceper/Podloader/releases/download/1.0Beta1/podloader.py). Go to Github releases to find earlier versions.
+The easiest way to get Podloader is to download the latest version, 1.0 Beta 2, from [here](https://github.com/lawrenceper/Podloader/releases/download/1.0Beta2/podloader.py). Go to Github releases to find earlier versions. You'll still need to install all dependencies before use, see above.
 
 ## Usage
 
