@@ -65,21 +65,30 @@ class Podcast():
             # Clean the title for safe use in a filename
             clean_title = re.sub(r'[\\/:*?"<>|]', '_', audio_title)
             
-            filename = f"{clean_title}_{audio_suffix}.mp3"
+            filename = f"{clean_title}_{audio_suffix}{get_extention(audio_url)}"
             print(f"Downloading {filename}")
             log.write(f"Downloading: {filename}\n") # Added newline for clarity
-            
+
             try:
                 with session.get(audio_url, stream=True) as response:
                     response.raise_for_status() # Raise exception for bad status codes
                     with open(filename, "wb") as f:
                         for chunk in response.iter_content(chunk_size=8192):
                             f.write(chunk)
-                time.sleep(20)
+                    print("Download complete. Waiting to start next download...")
+                time.sleep(random.uniform(4.000, 40.000))
             except requests.exceptions.RequestException as e:
                 log.write(f"Error downloading {audio_title}: {e}\n")
 
-
+def get_extension(url):
+    """ Tries to get the file extension from a specific podcast feed URL and returns the extension.
+    This has a chance of failure, so I provided a list of common audio file types with their extensions to check against.
+    If the file type can't be determined by its extension, I return "_unverified_extension.mp3", as most podcast episodes are MP3 format."""
+    extension_list = ["wav", "mp3", "flac", "m3u", "ogg", "m4a", "mp4", "wma", "wmv", "mov", "txt", "doc", "docx", "pdf", "brl", "brf", "htm", "html", "css"]
+    for extension in extension_list:
+        if url.lower().endswith(extension):
+            return f".{extension}"
+    return f"_unverified_extension.mp3"
 
 def get_urls_from_file(feeds_filename = "feeds.txt"):
     """Gets the URLs from the file ffeeds.txt by default, otherwise uses the file name provided by the optional arguement feeds_filename. If there is no feeds.txt, then create a blank one."""
@@ -107,10 +116,13 @@ def get_urls_from_file(feeds_filename = "feeds.txt"):
         return []
 
 
-def main(urls):
+def main(get_urls_from_file):
     try:
-        for url in urls:
-            podcast = Podcast(url)
-            podcast.download_episodes()
+        if urls == []:
+            print("There is no podcast RSS feeds to download episodes from. Please open feeds.txt and copy some podcast RSS feeds to it.")
+        else:
+            for url in urls:
+                podcast = Podcast(url)
+                podcast.download_episodes()
     finally:
         log.close()
