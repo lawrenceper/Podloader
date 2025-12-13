@@ -1,19 +1,24 @@
-import feedparser
-import requests
+# Builtin Packages
 import random
 import re # Import regex for cleaning titles
-from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 import time
+# Third-Party Libraries
+try:
+    import feedparser
+    import requests
+    from requests.adapters import HTTPAdapter
+# Use 'ImportError' for compatibility; it is the parent of 'ModuleNotFoundError'
+except ImportError as error:
+    # Corrected f-string usage and message formatting
+    print(
+        f"Oops! I'm missing a few programs that I need in order to work properly. "
+        f"Could you please try typing 'python3 -m pip install feedparser requests' "
+        f"to install the programs I need?\n\n"
+        f"Here's the error log to help you troubleshoot:\n\n{error}"
+    )
 
 log = open("log.txt", "w")
-urls = [
-# Add your favorite podcasts below, with quotation marks around the RSS feed URL and a comma at the end of each.
-# example:
-# "http://example.com/rss",
-# "https://example-two.com/rss"
-
-]
 
 class Podcast():
     def __init__(self, url):
@@ -74,10 +79,13 @@ class Podcast():
             except requests.exceptions.RequestException as e:
                 log.write(f"Error downloading {audio_title}: {e}\n")
 
-
-try:
-    for url in urls:
-        podcast = Podcast(url) 
-        podcast.download_episodes()
-finally:
-    log.close()
+def get_urls_from_file():
+    """Gets the URLs from the file ffeeds.txt. If there is no feeds.txt, then create a blank one."""
+    pass
+def main(urls):
+    try:
+        for url in urls:
+            podcast = Podcast(url)
+            podcast.download_episodes()
+    finally:
+        log.close()
