@@ -57,12 +57,27 @@ The script is designed in such a way that it will pause between each download. S
 
 Please use responsibly. Be aware that despite podcasts being an openly downloadable format, some podcasts may be copyrighted by their respective owners. The script will not, and is not designed to, remove or obscure audio advertisements implemented by the podcast creators.
 
+## Usage (updated)
+
+Podloader now reads your subscriptions from an OPML file (exported from most podcast apps) or from a plain `feeds.txt`:
+
+``` cli
+podloader --opml subscriptions.opml
+podloader --feeds feeds.txt
+```
+
+Useful options:
+
+- `--select` — choose which podcasts to download instead of downloading everything in the file
+- `--jobs N` — download N episodes at the same time (default: 3)
+- `--speed-limit KBPS` — cap each download's speed, in kilobytes per second
+- `--download-dir DIR` — where to save episodes (default: current directory)
+- `--state-file FILE` — where successfully-downloaded episodes are recorded, so re-running podloader won't redownload them
+
 ## To Do:
 
 These are a list of things that I plan to work on in the coming months.
 
-- Get the favorite podcast feeds from a file rather than store them in the script
-- Don't download an episode again if the episode file URL has already been accessed
 - Organize podcasts into subfolders by their title
 
 ## Contributing

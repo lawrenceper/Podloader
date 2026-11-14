@@ -1,13 +1,16 @@
 [project]
 name = "podloader"
-version = "0.1.0"
-description = "Add your description here"
+version = "2.1.0"
+description = "A podcast downloader  that lets you downnload files for your computer or MP3 player"
 readme = "README.md"
 authors = [
     { name = "lawrenceper", email = "lawrenceperez2010@gmail.com" }
 ]
-requires-python = ">=3.14"
-dependencies = []
+requires-python = ">=3.10"
+dependencies = [
+    "feedparser>=6.0.14",
+    "requests>=2.34.2",
+]
 
 [project.scripts]
 podloader = "podloader:main"
