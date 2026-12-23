@@ -1,4 +1,5 @@
 """Fetching podcast feed metadata and episode lists."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -22,13 +23,25 @@ class Podcast:
         self.title = title or self.feed.feed.get("title", url)
         self.episodes = self._get_episodes()
 
+        # feedparser never raises on a bad URL or network failure; it flags
+        # the problem in `bozo_exception` and returns no entries instead.
+        if not self.feed.entries and self.feed.get("bozo_exception"):
+            raise ValueError(str(self.feed.bozo_exception))
+
     def _get_episodes(self) -> list[Episode]:
         episodes = []
         for entry in self.feed.entries:
-            enclosures = entry.get("enclosures")
-            if not enclosures:
+            audio_url = next(
+                (
+                    enclosure.get("href")
+                    for enclosure in entry.get("enclosures", [])
+                    if enclosure.get("href")
+                ),
+                None,
+            )
+            if not audio_url:
                 continue
-            audio_url = enclosures[0].href
             episode_id = entry.get("id") or audio_url
-            episodes.append(Episode(title=entry.title, url=audio_url, id=episode_id))
+            title = entry.get("title") or "Untitled episode"
+            episodes.append(Episode(title=title, url=audio_url, id=episode_id))
         return episodes

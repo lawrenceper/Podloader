@@ -1,8 +1,10 @@
 """Command-line entry point for podloader."""
+
 from __future__ import annotations
 
 import argparse
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from .downloader import download_episodes
@@ -13,17 +15,32 @@ from .selection import select_subscriptions
 from .state import DEFAULT_STATE_FILENAME, DownloadState
 
 
-def parse_args(argv: "list[str] | None" = None) -> argparse.Namespace:
+def _positive_int(value: str) -> int:
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be 1 or more")
+    return number
+
+
+def _positive_float(value: str) -> float:
+    number = float(value)
+    if number <= 0:
+        raise argparse.ArgumentTypeError("must be greater than 0")
+    return number
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="podloader",
         description="Downloads podcast episodes for offline listening.",
     )
-    parser.add_argument(
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument(
         "--opml",
         metavar="FILE",
         help="Path to an OPML file exported from a podcast app, containing your subscriptions.",
     )
-    parser.add_argument(
+    source.add_argument(
         "--feeds",
         metavar="FILE",
         help=f"Path to a plain-text feeds file, one RSS URL per line (default: {DEFAULT_FEEDS_FILENAME}).",
@@ -35,23 +52,26 @@ def parse_args(argv: "list[str] | None" = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--jobs",
-        type=int,
+        type=_positive_int,
         default=3,
         metavar="N",
         help="Number of episodes to download at the same time (default: 3).",
     )
     parser.add_argument(
         "--speed-limit",
-        type=float,
+        type=_positive_float,
         default=None,
         metavar="KBPS",
         help="Limit each download to this many kilobytes per second (default: unlimited).",
     )
     parser.add_argument(
         "--state-file",
-        default=DEFAULT_STATE_FILENAME,
+        default=None,
         metavar="FILE",
-        help="Where to record which episodes have already been downloaded successfully.",
+        help=(
+            "Where to record which episodes have already been downloaded successfully "
+            f"(default: {DEFAULT_STATE_FILENAME} inside the download directory)."
+        ),
     )
     parser.add_argument(
         "--download-dir",
@@ -62,28 +82,48 @@ def parse_args(argv: "list[str] | None" = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def load_subscriptions(args: argparse.Namespace) -> "list[Subscription]":
+def load_subscriptions(args: argparse.Namespace) -> list[Subscription]:
     if args.opml:
         return parse_opml(args.opml)
     return get_urls_from_file(args.feeds or DEFAULT_FEEDS_FILENAME)
 
 
-def main(argv: "list[str] | None" = None) -> None:
-    args = parse_args(argv)
+def main(argv: list[str] | None = None) -> int:
+    try:
+        return _run(parse_args(argv))
+    except KeyboardInterrupt:
+        print(
+            "\nStopped. Episodes that finished are saved, and podloader will "
+            "pick up where it left off next time."
+        )
+        return 130
 
-    subscriptions = load_subscriptions(args)
+
+def _run(args: argparse.Namespace) -> int:
+    try:
+        subscriptions = load_subscriptions(args)
+    except FileNotFoundError as error:
+        print(f"Couldn't find the file {error.filename}.")
+        return 1
+    except ET.ParseError as error:
+        print(f"That OPML file couldn't be read, it may be damaged: {error}")
+        return 1
+    except OSError as error:
+        print(f"Couldn't read your subscriptions: {error}")
+        return 1
+
     if not subscriptions:
         print("There are no podcast feeds to download episodes from.")
-        return
+        return 0
 
     if args.select:
         subscriptions = select_subscriptions(subscriptions)
         if not subscriptions:
             print("No podcasts were selected.")
-            return
+            return 0
 
-    state = DownloadState(args.state_file)
     download_dir = Path(args.download_dir)
+    state = DownloadState(args.state_file or download_dir / DEFAULT_STATE_FILENAME)
 
     for subscription in subscriptions:
         print(f"\nGetting podcast data for {subscription.title}...")
@@ -97,13 +137,17 @@ def main(argv: "list[str] | None" = None) -> None:
             print(f"No episodes found for {podcast.title}.")
             continue
 
-        already_done = sum(1 for episode in podcast.episodes if state.is_downloaded(episode.id))
+        already_done = sum(
+            1 for episode in podcast.episodes if state.is_downloaded(episode.id)
+        )
         if already_done:
             print(f"Skipping {already_done} episode(s) already downloaded.")
 
         def report(episode, success, error, podcast_title=podcast.title):
             if success:
                 print(f"Finished downloading: {episode.title}")
+            elif error == "cancelled":
+                pass
             else:
                 print(f"Failed to download {episode.title} ({podcast_title}): {error}")
 
@@ -118,6 +162,7 @@ def main(argv: "list[str] | None" = None) -> None:
         )
 
     print("\nAll done!")
+    return 0
 
 
 if __name__ == "__main__":

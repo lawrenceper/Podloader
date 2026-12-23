@@ -1,4 +1,5 @@
 """Reading of OPML podcast subscription files."""
+
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET

@@ -1,4 +1,5 @@
 """Reading of the legacy feeds.txt subscription format."""
+
 from __future__ import annotations
 
 from .opml import Subscription
@@ -12,7 +13,9 @@ _TEMPLATE = (
 )
 
 
-def get_urls_from_file(feeds_filename: str = DEFAULT_FEEDS_FILENAME) -> list[Subscription]:
+def get_urls_from_file(
+    feeds_filename: str = DEFAULT_FEEDS_FILENAME,
+) -> list[Subscription]:
     """Reads podcast RSS feed URLs from a plain-text file, one per line.
 
     Blank lines and lines starting with '#' are ignored. If the file doesn't
